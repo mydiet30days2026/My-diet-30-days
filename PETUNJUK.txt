@@ -1,0 +1,18 @@
+MY DIET 30 DAYS - PWA
+
+Isi folder ini adalah aplikasi web progresif (PWA), bukan APK.
+
+Agar bisa dipasang seperti aplikasi di Android:
+1. Unggah seluruh isi folder ini ke hosting HTTPS (misalnya GitHub Pages atau Netlify).
+2. Buka alamat website HTTPS tersebut di Chrome pada Redmi 13.
+3. Pilih menu Chrome (tiga titik) > Tambahkan ke layar utama / Install app.
+4. Buka ikon My Diet 30 Days dari layar utama.
+5. Setelah halaman berhasil dimuat pertama kali, service worker menyimpan file aplikasi untuk penggunaan offline.
+
+PENTING:
+- PWA harus disajikan melalui HTTPS (atau localhost untuk pengujian); membuka index.html langsung dari pengelola file tidak mengaktifkan instalasi PWA/offline cache.
+- Internet dibutuhkan untuk membuka alamat hosting dan memasang pertama kali.
+- Checklist, berat badan, catatan, dan daftar belanja disimpan di localStorage browser pada perangkat tersebut.
+- Jangan hapus data situs/browser jika ingin mempertahankan catatan.
+- Ukuran paket kecil; cache offline sekitar beberapa ratus KB, tergantung versi aset.
+- Aplikasi ini versi awal. Menu contoh bukan resep medis. Sesuaikan dengan dokter/ahli gizi, terutama karena ada riwayat hipertensi, asam urat, kolesterol, keluhan lambung, dan penggunaan obat rutin.

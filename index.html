@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8f4e9">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>My Diet 30 Days</title>
+<style>
+:root{--green:#477b62;--mint:#e7f3e9;--peach:#fff0e7;--cream:#fffaf1;--ink:#34443a;--muted:#718078;--line:#dce8df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
+header{padding:22px 18px 18px;background:linear-gradient(135deg,#e5f2e7,#fff0e6);border-radius:0 0 26px 26px}
+h1{font-size:24px;margin:0 0 4px;color:#315d48}header p{margin:0;color:#65786c}
+main{padding:14px;max-width:760px;margin:auto}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 3px 12px #42634a0a}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;color:var(--green);margin-top:3px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}
+nav button,.week button{border:0;border-radius:999px;padding:10px 14px;background:#edf2ed;color:#476454;font-weight:600;white-space:nowrap}
+nav button.active,.week button.active{background:var(--green);color:white}
+h2{font-size:18px;margin:6px 0 12px}.muted{color:var(--muted);font-size:13px}
+input{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%;background:#fff}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.day{margin:10px 0;background:white;border:1px solid var(--line);border-radius:16px;padding:13px}
+.dayhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.dayhead b{color:#38664f}.meal{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px dashed #e5ece6}
+.meal input{width:19px;height:19px;accent-color:var(--green);margin:1px 0 0}
+.meal label{flex:1}.meal small{display:block;color:var(--muted);margin-top:2px}
+.week{display:flex;gap:6px;overflow:auto;margin:8px 0 12px}
+button.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+button.soft{background:var(--peach);color:#8a5c43;border:0;border-radius:12px;padding:10px}
+canvas{width:100%;height:190px;background:#fff;border-radius:12px}
+.listitem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef2ee}.listitem input{width:18px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+.hidden{display:none}
+</style></head>
+<body>
+<header><h1>🌿 My Diet 30 Days</h1><p>Pelan sederhana, konsisten, dan ramah dompet.</p></header>
+<main>
+<section class="stats">
+ <div class="card stat"><small>Berat awal</small><strong>95 kg</strong></div>
+ <div class="card stat"><small>Berat terakhir</small><strong id="latest">95 kg</strong></div>
+</section>
+<nav>
+ <button class="active" data-tab="menu">Menu 30 Hari</button>
+ <button data-tab="progress">Progres</button>
+ <button data-tab="water">Air & Catatan</button>
+ <button data-tab="shopping">Belanja</button>
+</nav>
+<section id="menu">
+ <div class="row"><h2>Checklist makan</h2><span class="muted" id="doneCount"></span></div>
+ <div class="week" id="weeks"></div>
+ <div id="days"></div>
+</section>
+<section id="progress" class="hidden">
+ <div class="card">
+  <h2>Catat berat badan</h2><p class="muted">Timbang pada kondisi dan waktu yang kurang lebih sama.</p>
+  <div class="row"><input id="weight" type="number" min="1" max="300" step=".1" placeholder="Berat (kg)"><button class="primary" id="saveWeight">Simpan</button></div>
+  <div style="margin-top:14px"><canvas id="chart" width="650" height="220"></canvas></div>
+  <div id="history" class="muted"></div>
+  <div style="margin-top:12px"><label class="muted">Target berat (opsional)</label><input id="target" type="number" placeholder="Boleh dikosongkan"></div>
+ </div>
+</section>
+<section id="water" class="hidden">
+ <div class="card"><h2>Catatan minum</h2><p class="muted">Centang setiap kali minum. Ikuti batas cairan dari dokter bila ada.</p>
+ <div class="row"><strong id="waterCount">0 gelas</strong><button class="primary" id="addWater">+ Tambah 1 gelas</button><button class="soft" id="resetWater">Reset</button></div></div>
+ <div class="card" style="margin-top:12px"><h2>Catatan harian</h2><textarea id="notes" placeholder="Catat kondisi lambung, aktivitas, atau hal yang ingin diingat..."></textarea><p><button class="primary" id="saveNotes">Simpan catatan</button></p></div>
+</section>
+<section id="shopping" class="hidden">
+ <div class="card"><h2>Daftar belanja mingguan</h2><p class="muted">Perkiraan untuk satu orang; sesuaikan porsi, harga, dan kebutuhan keluarga.</p><div id="shoppingList"></div></div>
+</section>
+<footer>Versi awal offline • Data tersimpan di perangkat ini</footer>
+</main>
+<script>
+const menus=[
+["Nasi, telur rebus, sayur bening","Pepaya","Nasi, ayam tanpa kulit, tumis wortel","Pisang kecil","Sup tahu dan sayur"],
+["Oat + pisang","Melon","Nasi, pepes ikan, labu siam","Pepaya","Tempe panggang, sayur bening"],
+["Nasi, telur dadar minim minyak","Pisang kecil","Nasi, ayam kuah bening, wortel","Melon","Tahu kukus, tumis buncis"],
+["Oat + pepaya","Pisang kecil","Nasi, tahu-tempe, sayur bening","Melon","Sup ayam sayur"],
+["Nasi, telur rebus, timun","Pepaya","Nasi, ikan segar kukus, sayur","Pisang kecil","Tumis tahu dan labu siam"],
+["Ubi kukus, telur","Melon","Nasi, ayam panggang, sayur","Pepaya","Sup tahu wortel"],
+["Oat + pisang","Pepaya","Nasi, tempe, sayur bening","Melon","Telur rebus, tumis sayur"],
+["Nasi, telur rebus, sayur","Pepaya","Nasi, ayam tanpa kulit, sayur","Pisang kecil","Sup tahu"],
+["Oat + melon","Pisang kecil","Nasi, ikan segar kukus, sayur","Pepaya","Tempe panggang, sayur"],
+["Ubi kukus + telur","Melon","Nasi, ayam kuah bening","Pisang kecil","Tahu kukus, sayur bening"]
+];
+const mealNames=["Sarapan","Camilan pagi","Makan siang","Camilan sore","Makan malam"];
+const days=Array.from({length:30},(_,i)=>({day:i+1,meals:menus[i%10]}));
+let selectedWeek=0;
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function renderWeeks(){
+ $("weeks").innerHTML=Array.from({length:5},(_,i)=>`<button class="${i===selectedWeek?'active':''}" data-week="${i}">Minggu ${i+1}</button>`).join("");
+ document.querySelectorAll("[data-week]").forEach(b=>b.onclick=()=>{selectedWeek=+b.dataset.week;renderWeeks();renderDays()});
+}
+function renderDays(){
+ const checks=get("checks",{});
+ const start=selectedWeek*7,end=Math.min(start+7,30);
+ $("days").innerHTML=days.slice(start,end).map(d=>`<article class="day"><div class="dayhead"><b>Hari ${d.day}</b><span class="muted">${d.meals.filter((_,j)=>checks[d.day+"-"+j]).length}/5 selesai</span></div>${d.meals.map((m,j)=>`<div class="meal"><input type="checkbox" id="c${d.day}_${j}" ${checks[d.day+"-"+j]?'checked':''}><label for="c${d.day}_${j}"><b>${mealNames[j]}</b><small>${m}</small></label></div>`).join("")}</article>`).join("");
+ document.querySelectorAll("#days input").forEach(el=>el.onchange=()=>{const [day,j]=el.id.slice(1).split("_");const c=get("checks",{});c[day+"-"+j]=el.checked;set("checks",c);renderDays();updateDone()});
+ updateDone();
+}
+function updateDone(){const c=get("checks",{});const n=Object.values(c).filter(Boolean).length;$("doneCount").textContent=n+" / 150 checklist";}
+function renderProgress(){
+ const entries=get("weights",[]);$("latest").textContent=(entries.length?entries[entries.length-1].w:95)+" kg";
+ $("history").innerHTML=entries.length?entries.map(x=>`${x.date}: <b>${x.w} kg</b>`).reverse().join(" · "):"Belum ada catatan penimbangan.";
+ const target=get("target","");$("target").value=target;
+ const cv=$("chart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle="#dce8df";ctx.beginPath();ctx.moveTo(35,15);ctx.lineTo(35,190);ctx.lineTo(630,190);ctx.stroke();
+ if(entries.length){const vals=entries.map(x=>x.w);const min=Math.min(...vals,95)-2,max=Math.max(...vals,95)+2;ctx.strokeStyle="#477b62";ctx.lineWidth=3;ctx.beginPath();entries.forEach((x,i)=>{const px=40+(i/Math.max(1,entries.length-1))*575,py=180-((x.w-min)/(max-min||1))*145;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();entries.forEach((x,i)=>{const px=40+(i/Math.max(1,entries.length-1))*575,py=180-((x.w-min)/(max-min||1))*145;ctx.fillStyle="#e89d78";ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill()})}
+}
+$("saveWeight").onclick=()=>{const w=parseFloat($("weight").value);if(!w||w<1||w>300)return alert("Masukkan berat yang benar.");const a=get("weights",[]);a.push({w,date:new Date().toLocaleDateString("id-ID")});set("weights",a);$("weight").value="";renderProgress()};
+$("target").onchange=()=>set("target",$("target").value);
+let water=get("water",0);function showWater(){$("waterCount").textContent=water+" gelas";set("water",water)}
+$("addWater").onclick=()=>{water++;showWater()};$("resetWater").onclick=()=>{water=0;showWater()};
+$("notes").value=get("notes","");$("saveNotes").onclick=()=>{set("notes",$("notes").value);alert("Catatan tersimpan di HP.")};
+const groceries=["Beras","Telur","Ayam tanpa kulit","Tahu","Tempe","Oat","Sayuran (wortel, labu siam, buncis, bayam)","Buah (pepaya, pisang, melon)","Ubi atau kentang"];
+$("shoppingList").innerHTML=groceries.map((x,i)=>`<label class="listitem"><input type="checkbox" data-shop="${i}"><span>${x}</span></label>`).join("");
+const bought=get("bought",{});document.querySelectorAll("[data-shop]").forEach(el=>{el.checked=!!bought[el.dataset.shop];el.onchange=()=>{const b=get("bought",{});b[el.dataset.shop]=el.checked;set("bought",b)}});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");["menu","progress","water","shopping"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="progress")renderProgress()});
+renderWeeks();renderDays();renderProgress();showWater();
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>
